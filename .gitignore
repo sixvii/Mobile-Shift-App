@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+dist-*/
+.expo/
+.env
+.env.*
+!.env.example
+backend/.data/
+backend/.backups/
+frontend/dist/
+frontend/dist-ios/
+frontend/dist-android/
