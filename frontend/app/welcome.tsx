@@ -298,10 +298,12 @@ export default function WelcomeScreen() {
                   styles.googleButton,
                   { borderColor: c.line, backgroundColor: c.surface, opacity: googleLoading ? 0.65 : 1 },
                 ]}>
-                <View style={[styles.googleMark, { backgroundColor: '#FFFFFF' }]}>
-                  <Label size={16} weight="extra" color="#4285F4">G</Label>
-                </View>
                 <Label size={14} weight="bold" color={c.text}>Continue with Google</Label>
+                <Image
+                  source={require('../assets/icons/google.png')}
+                  resizeMode="contain"
+                  style={styles.googleIcon}
+                />
               </Pressable>
             </>
           ) : null}
@@ -400,7 +402,7 @@ const styles = StyleSheet.create({
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
   dividerLine: { flex: 1, height: 1 },
   googleButton: { minHeight: 54, borderWidth: 1, borderRadius: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  googleMark: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  googleIcon: { width: 20, height: 20, marginLeft: 2 },
   forgotPassword: { alignSelf: 'flex-start', paddingVertical: 2 },
   switchMode: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 5, marginTop: 22 },
   switchModeLeft: { alignSelf: 'flex-start', justifyContent: 'flex-start' },

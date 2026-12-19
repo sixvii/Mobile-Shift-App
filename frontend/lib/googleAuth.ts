@@ -24,6 +24,7 @@ export function useGoogleAuthRequest() {
           clientId,
           redirectUri,
           responseType: AuthSession.ResponseType.IdToken,
+          usePKCE: false,
           scopes: ['openid', 'profile', 'email'],
           extraParams: {
             prompt: 'select_account',
@@ -33,6 +34,7 @@ export function useGoogleAuthRequest() {
           clientId: 'NOT_CONFIGURED',
           redirectUri,
           responseType: AuthSession.ResponseType.IdToken,
+          usePKCE: false,
           scopes: ['openid', 'profile', 'email'],
         },
     discovery,
