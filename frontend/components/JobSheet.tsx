@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', backgroundColor: '#738078', marginTop: 10, marginBottom: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 21 },
   close: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
-  field: { marginBottom: 15 },
+  field: { marginBottom: 15, width: '100%', minWidth: 0 },
   fieldLabel: { marginBottom: 7 },
   input: { width: '100%', minWidth: 0, borderWidth: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Manrope_500Medium', fontSize: 13 },
   payTypes: { flexDirection: 'row', gap: 8 },

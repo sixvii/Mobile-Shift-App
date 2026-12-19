@@ -149,7 +149,7 @@ export type ButtonProps = PressableProps;
 export { usePalette };
 
 const styles = StyleSheet.create({
-  page: { flex: 1 },
+  page: { flex: 1, width: '100%', maxWidth: '100%', minWidth: 0, overflow: 'hidden' },
   titleRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 22 },
   titleSide: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   titleContent: { flex: 1, alignItems: 'center', paddingHorizontal: 6 },

@@ -43,15 +43,24 @@ body,
   min-width: 0;
   overflow-x: hidden;
 }
+body,
+#root,
+#root > div {
+  position: relative;
+  min-width: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
 * {
   box-sizing: border-box;
 }
 input,
 textarea,
 [role="textbox"] {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 body {
   background-color: #fff;
