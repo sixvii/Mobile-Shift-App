@@ -42,7 +42,12 @@ export function buildApp(database: AccountStore = (config.DATABASE_URL ? new Pos
     timeWindow: '1 minute',
   });
   void app.register(cors, {
-    origin: config.corsOrigins,
+    origin: (origin, callback) => {
+      const allowed = !origin
+        || config.corsOrigins.includes(origin)
+        || /^https:\/\/(?:[a-z0-9-]+--)?kingiqc-shift-app(?:--[a-z0-9-]+)?\.expo\.app$/.test(origin);
+      callback(null, allowed);
+    },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });

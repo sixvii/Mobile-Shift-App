@@ -15,14 +15,19 @@ export async function apiRequest<T>(
   if (process.env.NODE_ENV === 'production' && !configuredApiUrl) {
     throw new Error('EXPO_PUBLIC_API_URL is required for production builds.');
   }
-  const response = await fetch(`${API_URL}${path}`, {
-    method: options.method ?? 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-    },
-    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method ?? 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+      },
+      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    });
+  } catch {
+    throw new Error(`Cannot reach the server at ${API_URL}. Check your connection and try again.`);
+  }
 
   if (response.status === 204) return undefined as T;
   const payload = await response.json().catch(() => ({}));
