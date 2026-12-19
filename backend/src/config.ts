@@ -11,6 +11,7 @@ const configSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
   FRONTEND_URL: z.string().url().optional(),
+  GOOGLE_CLIENT_IDS: z.string().optional(),
   TRUST_PROXY: z.enum(['true', 'false']).default('false'),
 });
 
@@ -28,10 +29,18 @@ export const config = {
   corsOrigins: parsedConfig.data.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
   isProduction: parsedConfig.data.NODE_ENV === 'production',
   trustProxy: parsedConfig.data.TRUST_PROXY === 'true',
+  googleClientIds: (parsedConfig.data.GOOGLE_CLIENT_IDS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean),
 };
 
 if (config.isProduction) {
   if (!config.DATABASE_URL) throw new Error('DATABASE_URL is required in production.');
+  if (!config.googleClientIds.length) throw new Error('GOOGLE_CLIENT_IDS is required in production.');
+  if (!config.RESEND_API_KEY) throw new Error('RESEND_API_KEY is required in production.');
+  if (!config.EMAIL_FROM) throw new Error('EMAIL_FROM is required in production.');
+  if (!config.FRONTEND_URL) throw new Error('FRONTEND_URL is required in production.');
   if (!config.corsOrigins.length || config.corsOrigins.includes('http://localhost:8081')) {
     throw new Error('CORS_ORIGINS must contain the production frontend HTTPS origin.');
   }

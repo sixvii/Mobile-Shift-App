@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { ChevronDown, Eye, EyeOff } from 'lucide-react-native';
@@ -8,6 +8,7 @@ import { getCountry } from '@/lib/countries';
 import { useAppStore } from '@/lib/store';
 import { accountApi } from '@/lib/api';
 import { setAccountToken } from '@/lib/auth';
+import { useGoogleAuthRequest } from '@/lib/googleAuth';
 
 type AuthMode = 'sign-in' | 'create-account' | 'forgot-password';
 type Feedback = { type: 'error' | 'info'; text: string } | null;
@@ -28,6 +29,8 @@ export default function WelcomeScreen() {
   const [resetToken, setResetToken] = useState(initialResetToken ?? '');
   const [countryPickerVisible, setCountryPickerVisible] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const { request: googleRequest, response: googleResponse, promptAsync: promptGoogle, configured: googleConfigured } = useGoogleAuthRequest();
 
   const country = getCountry(countryCode);
   const inputBackground = c.background;
@@ -96,6 +99,40 @@ export default function WelcomeScreen() {
       setFeedback({ type: 'error', text: error instanceof Error ? error.message : 'The account request failed.' });
     }
   };
+
+  useEffect(() => {
+    if (googleResponse?.type !== 'success') return;
+    const idToken = googleResponse.params.id_token;
+    if (!idToken) {
+      queueMicrotask(() => {
+        setGoogleLoading(false);
+        setFeedback({ type: 'error', text: 'Google did not return an identity token.' });
+      });
+      return;
+    }
+    void (async () => {
+      try {
+        setGoogleLoading(true);
+        setFeedback({ type: 'info', text: 'Signing in with Google...' });
+        const result = await accountApi.googleLogin(idToken);
+        await setAccountToken(result.token);
+        useAppStore.getState().setAuthToken(result.token);
+        useAppStore.getState().setCountry(result.user.countryCode as typeof countryCode);
+        useAppStore.getState().completeOnboarding({ name: result.user.name, email: result.user.email });
+        await useAppStore.getState().pullRemoteState();
+        router.replace('/(tabs)');
+      } catch (error) {
+        setGoogleLoading(false);
+        setFeedback({ type: 'error', text: error instanceof Error ? error.message : 'Google sign-in failed.' });
+      }
+    })();
+  }, [googleResponse]);
+
+  useEffect(() => {
+    if (googleResponse?.type === 'cancel' || googleResponse?.type === 'dismiss') {
+      queueMicrotask(() => setGoogleLoading(false));
+    }
+  }, [googleResponse]);
 
   const showPasswordRecoveryMessage = () => {
     updateMode('forgot-password');
@@ -232,6 +269,42 @@ export default function WelcomeScreen() {
             titleColor={actionText}
             style={[styles.submit, { backgroundColor: actionBackground }]}
           />
+          {mode !== 'forgot-password' ? (
+            <>
+              <View style={styles.dividerRow}>
+                <View style={[styles.dividerLine, { backgroundColor: c.line }]} />
+                <Label size={11} color={c.secondary}>OR</Label>
+                <View style={[styles.dividerLine, { backgroundColor: c.line }]} />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Continue with Google"
+                disabled={!googleRequest || googleLoading}
+                onPress={async () => {
+                  if (!googleConfigured) {
+                    setFeedback({ type: 'error', text: 'Google sign-in is not configured yet.' });
+                    return;
+                  }
+                  setGoogleLoading(true);
+                  setFeedback(null);
+                  try {
+                    await promptGoogle();
+                  } catch (error) {
+                    setGoogleLoading(false);
+                    setFeedback({ type: 'error', text: error instanceof Error ? error.message : 'Could not open Google sign-in.' });
+                  }
+                }}
+                style={[
+                  styles.googleButton,
+                  { borderColor: c.line, backgroundColor: c.surface, opacity: googleLoading ? 0.65 : 1 },
+                ]}>
+                <View style={[styles.googleMark, { backgroundColor: '#FFFFFF' }]}>
+                  <Label size={16} weight="extra" color="#4285F4">G</Label>
+                </View>
+                <Label size={14} weight="bold" color={c.text}>Continue with Google</Label>
+              </Pressable>
+            </>
+          ) : null}
           {mode === 'sign-in' ? (
             <Pressable accessibilityRole="button" onPress={showPasswordRecoveryMessage} hitSlop={8} style={styles.forgotPassword}>
               <Label size={14} weight="bold" color={isDark ? '#FFFFFF' : c.accent}>Forgot password?</Label>
@@ -324,6 +397,10 @@ const styles = StyleSheet.create({
   passwordToggle: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   feedback: { marginTop: -4, lineHeight: 17 },
   submit: { minHeight: 54, borderRadius: 17, marginTop: 27 },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
+  dividerLine: { flex: 1, height: 1 },
+  googleButton: { minHeight: 54, borderWidth: 1, borderRadius: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  googleMark: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   forgotPassword: { alignSelf: 'flex-start', paddingVertical: 2 },
   switchMode: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 5, marginTop: 22 },
   switchModeLeft: { alignSelf: 'flex-start', justifyContent: 'flex-start' },

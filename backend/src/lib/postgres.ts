@@ -62,6 +62,49 @@ export class PostgresStore {
     return { token: await this.createSession(row.id), user: this.toUser(row) };
   }
 
+  async googleLogin(identity: { sub: string; email: string; name: string }) {
+    await this.ensureInitialized();
+    const existing = await this.pool.query<{
+      id: string;
+      email: string;
+      name: string;
+      country_code: string;
+      app_data: unknown;
+    }>(`
+      SELECT id, email, name, country_code, app_data
+      FROM users
+      WHERE google_sub = $1 OR email = $2
+    `, [identity.sub, identity.email]);
+    let row = existing.rows[0];
+    if (!row) {
+      const id = randomUUID();
+      await this.pool.query(`
+        INSERT INTO users (
+          id, email, password_hash, name, country_code, app_data,
+          google_sub, created_at, updated_at
+        )
+        VALUES ($1, $2, $3, $4, 'US', '{}'::jsonb, $5, NOW(), NOW())
+      `, [id, identity.email, `google:${identity.sub}`, identity.name, identity.sub]);
+      row = (await this.pool.query<{
+        id: string;
+        email: string;
+        name: string;
+        country_code: string;
+        app_data: unknown;
+      }>(`
+        SELECT id, email, name, country_code, app_data
+        FROM users WHERE id = $1
+      `, [id])).rows[0];
+    } else {
+      await this.pool.query(
+        'UPDATE users SET google_sub = COALESCE(google_sub, $1), name = CASE WHEN name = $2 THEN $3 ELSE name END, updated_at = NOW() WHERE id = $4',
+        [identity.sub, 'Shiftly user', identity.name, row.id],
+      );
+    }
+    if (!row) throw new AccountError('Could not create or load the Google account.', 500);
+    return { token: await this.createSession(row.id), user: this.toUser(row) };
+  }
+
   async logout(token: string): Promise<void> {
     await this.pool.query('DELETE FROM sessions WHERE token_hash = $1', [hashToken(token)]);
   }
@@ -224,6 +267,7 @@ export class PostgresStore {
           country_code VARCHAR(3) NOT NULL,
           app_data JSONB,
           data_version BIGINT NOT NULL DEFAULT 1,
+          google_sub VARCHAR(255),
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
@@ -242,6 +286,8 @@ export class PostgresStore {
         );
         ALTER TABLE users ADD COLUMN IF NOT EXISTS app_data JSONB NOT NULL DEFAULT '{}'::jsonb;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS data_version BIGINT NOT NULL DEFAULT 1;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub VARCHAR(255);
+        CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_unique ON users(google_sub) WHERE google_sub IS NOT NULL;
       `).then(() => undefined);
     }
     return this.initialized;

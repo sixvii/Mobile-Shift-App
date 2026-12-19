@@ -42,6 +42,10 @@ export class DatabaseStore {
     if (!userColumns.some((column) => column.name === 'data_version')) {
       this.db.exec('ALTER TABLE users ADD COLUMN data_version INTEGER NOT NULL DEFAULT 1');
     }
+    if (!userColumns.some((column) => column.name === 'google_sub')) {
+      this.db.exec('ALTER TABLE users ADD COLUMN google_sub TEXT');
+      this.db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_unique ON users(google_sub)');
+    }
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS password_reset_tokens (
         token_hash TEXT PRIMARY KEY,
@@ -93,6 +97,45 @@ export class DatabaseStore {
     if (!row || !verifyPassword(password, row.password_hash)) {
       throw new AccountError('Email or password is incorrect.', 401);
     }
+    return { token: this.createSession(row.id), user: this.toUser(row) };
+  }
+
+  googleLogin(identity: { sub: string; email: string; name: string }): { token: string; user: UserRecord } {
+    let row = this.db.prepare(`
+      SELECT id, email, name, country_code, app_data
+      FROM users WHERE google_sub = ? OR email = ?
+    `).get(identity.sub, identity.email) as {
+      id: string;
+      email: string;
+      name: string;
+      country_code: string;
+      app_data: string | null;
+    } | undefined;
+
+    if (!row) {
+      const id = randomUUID();
+      const now = new Date().toISOString();
+      this.db.prepare(`
+        INSERT INTO users (
+          id, email, password_hash, name, country_code, app_data,
+          google_sub, created_at, updated_at
+        )
+        VALUES (?, ?, ?, ?, 'US', NULL, ?, ?, ?)
+      `).run(id, identity.email, `google:${identity.sub}`, identity.name, identity.sub, now, now);
+      row = this.db.prepare(`
+        SELECT id, email, name, country_code, app_data
+        FROM users WHERE id = ?
+      `).get(id) as typeof row;
+    } else {
+      this.db.prepare(`
+        UPDATE users
+        SET google_sub = COALESCE(google_sub, ?),
+            name = CASE WHEN name = 'Shiftly user' THEN ? ELSE name END,
+            updated_at = ?
+        WHERE id = ?
+      `).run(identity.sub, identity.name, new Date().toISOString(), row.id);
+    }
+    if (!row) throw new AccountError('Could not create or load the Google account.', 500);
     return { token: this.createSession(row.id), user: this.toUser(row) };
   }
 

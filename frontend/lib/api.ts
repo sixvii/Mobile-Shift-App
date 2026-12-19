@@ -43,6 +43,11 @@ export const accountApi = {
       method: 'POST',
       body: { email, password },
     }),
+  googleLogin: (idToken: string) =>
+    apiRequest<{ token: string; user: AccountUser }>('/api/auth/google', {
+      method: 'POST',
+      body: { idToken },
+    }),
   logout: (token: string) =>
     apiRequest<void>('/api/auth/logout', { method: 'POST', token }),
   updateProfile: (token: string, name: string, countryCode: string) =>

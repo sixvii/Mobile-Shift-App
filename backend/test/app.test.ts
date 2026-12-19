@@ -21,6 +21,7 @@ test('health endpoint reports that the API is running', async () => {
     createPasswordReset: async () => null,
     resetPassword: async () => false,
     cleanupExpiredSessions: async () => undefined,
+    googleLogin: async () => { throw new Error('Not implemented in test'); },
   });
 
   const response = await app.inject({ method: 'GET', url: '/health' });
@@ -46,6 +47,7 @@ test('readiness endpoint reports database availability', async () => {
     createPasswordReset: async () => null,
     resetPassword: async () => false,
     cleanupExpiredSessions: async () => undefined,
+    googleLogin: async () => { throw new Error('Not implemented in test'); },
   });
 
   const response = await app.inject({ method: 'GET', url: '/ready' });
@@ -73,6 +75,7 @@ test('readiness endpoint returns 503 and logs database failures', async () => {
     createPasswordReset: async () => null,
     resetPassword: async () => false,
     cleanupExpiredSessions: async () => undefined,
+    googleLogin: async () => { throw new Error('Not implemented in test'); },
   });
 
   const response = await app.inject({ method: 'GET', url: '/ready' });
@@ -99,6 +102,7 @@ test('account registration and data sync routes work', async () => {
     createPasswordReset: async () => null,
     resetPassword: async () => false,
     cleanupExpiredSessions: async () => undefined,
+    googleLogin: async () => ({ token: 'test-token', user }),
   });
 
   const register = await app.inject({

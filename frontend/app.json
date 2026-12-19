@@ -1,16 +1,18 @@
 {
   "expo": {
     "name": "Shiftly",
-    "slug": "shiftly",
+    "slug": "shift-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "shiftly",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.shiftly.app",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.shiftly.app",
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -41,6 +43,17 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9705a3c3-86ec-44e1-80a0-4b2b88f5e5b8"
+      }
+    },
+    "owner": "kingiqc"
   }
 }

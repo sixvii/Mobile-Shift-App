@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { config } from './config.ts';
 import { AccountError, DatabaseStore, type UserRecord } from './lib/database.ts';
 import { PostgresStore } from './lib/postgres.ts';
+import { verifyGoogleIdToken } from './lib/google.ts';
 
 type DatabaseLifecycle = {
   check: () => Promise<unknown>;
@@ -26,6 +27,7 @@ type AccountStore = DatabaseLifecycle & {
   createPasswordReset: (email: string) => Promise<{ token: string; expiresAt: string } | null>;
   resetPassword: (token: string, password: string) => Promise<boolean>;
   cleanupExpiredSessions: () => Promise<void>;
+  googleLogin: (identity: { sub: string; email: string; name: string }) => Promise<{ token: string; user: UserRecord }>;
 };
 
 export function buildApp(database: AccountStore = (config.DATABASE_URL ? new PostgresStore() : new DatabaseStore() as unknown as AccountStore)) {
@@ -86,6 +88,20 @@ export function buildApp(database: AccountStore = (config.DATABASE_URL ? new Pos
       return { token: result.token, user: publicUser(result.user) };
     } catch (error) {
       return accountError(reply, error);
+    }
+  });
+
+  app.post('/api/auth/google', async (request, reply) => {
+    const parsed = z.object({ idToken: z.string().min(1).max(8192) }).safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'A valid Google identity token is required.' });
+    try {
+      const identity = await verifyGoogleIdToken(parsed.data.idToken);
+      const result = await database.googleLogin(identity);
+      return { token: result.token, user: publicUser(result.user) };
+    } catch (error) {
+      if (error instanceof AccountError) return accountError(reply, error);
+      request.log.warn({ err: error }, 'Google sign-in failed');
+      return reply.code(401).send({ error: error instanceof Error ? error.message : 'Google sign-in failed.' });
     }
   });
 
