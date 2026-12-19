@@ -35,7 +35,7 @@ export class PostgresStore {
     await this.pool.query(`
       INSERT INTO users (id, email, password_hash, name, country_code, app_data, created_at, updated_at)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
-    `, [id, email, hashPassword(password), name, countryCode, null, now]);
+    `, [id, email, hashPassword(password), name, countryCode, '{}', now]);
 
     const user = await this.getUserById(id);
     if (!user) throw new AccountError('Could not create the account.', 500);
