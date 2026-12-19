@@ -122,13 +122,13 @@ export function JobSheet({ job, onClose }: { job?: Job | null; onClose: () => vo
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.54)' },
-  sheet: { maxHeight: '90%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingHorizontal: 22, paddingBottom: 24 },
+  sheet: { width: '100%', maxHeight: '90%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingHorizontal: 22, paddingBottom: 24 },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', backgroundColor: '#738078', marginTop: 10, marginBottom: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 21 },
   close: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
   field: { marginBottom: 15 },
   fieldLabel: { marginBottom: 7 },
-  input: { borderWidth: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Manrope_500Medium', fontSize: 13 },
+  input: { width: '100%', minWidth: 0, borderWidth: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Manrope_500Medium', fontSize: 13 },
   payTypes: { flexDirection: 'row', gap: 8 },
   payType: { flex: 1, alignItems: 'center', borderWidth: 1, borderRadius: 13, paddingVertical: 12 },
   deleteButton: { minHeight: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },

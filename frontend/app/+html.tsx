@@ -35,6 +35,24 @@ export default function Root({ children }: { children: ReactNode }) {
 }
 
 const responsiveBackground = `
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+* {
+  box-sizing: border-box;
+}
+input,
+textarea,
+[role="textbox"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
 body {
   background-color: #fff;
 }

@@ -260,7 +260,7 @@ export function AppointmentSheet({ visible, onClose, editing }: {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.54)' },
-  sheet: { maxHeight: '94%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingHorizontal: 22, paddingBottom: 24 },
+  sheet: { width: '100%', maxHeight: '94%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingHorizontal: 22, paddingBottom: 24 },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', backgroundColor: '#738078', marginTop: 10, marginBottom: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   close: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },

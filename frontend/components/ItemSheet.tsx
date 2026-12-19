@@ -582,7 +582,7 @@ export function ItemSheet({ visible, kind, onClose, editingShift, onDelete }: {
 const styles = StyleSheet.create({
   modalRoot: { flex: 1 },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.54)' },
-  sheet: { maxHeight: '90%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingHorizontal: 22, paddingBottom: 24 },
+  sheet: { width: '100%', maxHeight: '90%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingHorizontal: 22, paddingBottom: 24 },
   handleArea: { width: '100%', height: 38, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   handle: { width: 38, height: 4, borderRadius: 2, backgroundColor: '#738078' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 21 },
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   billCheck: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   seriesToggle: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 7, marginBottom: 13 },
   seriesCheck: { width: 19, height: 19, borderWidth: 1, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  input: { borderWidth: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Manrope_500Medium', fontSize: 13 },
+  input: { width: '100%', minWidth: 0, borderWidth: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Manrope_500Medium', fontSize: 13 },
   deleteButton: { minHeight: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   deleteConfirmation: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
   deleteAction: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 11 },

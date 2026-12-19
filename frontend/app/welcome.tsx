@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   form: { gap: 17 },
   field: { gap: 8 },
   fieldLabel: { letterSpacing: 0.4 },
-  input: { minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: '#3B3B3B', paddingHorizontal: 16, fontFamily: 'Manrope_500Medium', fontSize: 14 },
+  input: { width: '100%', minWidth: 0, minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: '#3B3B3B', paddingHorizontal: 16, fontFamily: 'Manrope_500Medium', fontSize: 14 },
   phoneRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10 },
   countryButton: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, borderWidth: 1, borderColor: '#3B3B3B', borderRadius: 16 },
   phoneInput: { flex: 1, minWidth: 0, minHeight: 56, borderWidth: 1, borderColor: '#3B3B3B', borderRadius: 16, paddingHorizontal: 14, fontFamily: 'Manrope_500Medium', fontSize: 14 },
